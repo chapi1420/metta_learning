@@ -57,10 +57,14 @@
 (= (Grandparent $x $y) (unique (match &self (, (Parent $x $p) (Parent $p $y)) $x)))
 
 (: Sibling (-> Person Person Type))
-(= (Sibling $x $y) (unique (match &self (, (Parent $p $x) (Parent $p $y) )$x)))
+(= (Sibling $x $y) 
+    (unique (match &self 
+    (, (Parent $p $x) (Parent $p $y) )
+        (if (== $x $y) (empty) ($x)))))
 
 (: AuntUncle (-> Person Person Type))
-(= (AuntUncle $x $y) (unique (match &self (, (Parent $p $y) (Sibling $p2 $p))) $p2))
+
+
 (= (Uncle $x $y) (, (AuntUncle $x $y) (Male $x)))
 
 (: Cousin (-> Person Person Type))
@@ -77,9 +81,41 @@
 !(Sibling $x Pam)
 
 ;get the uncles of Tim
-!(unique(match &self (,(Parent $x Tim) (Parent $y $x) (Parent $y $au) (Male $au)) $au));
+!(unique 
+(match &self
+    (, (Parent $p Tim) (Parent $gp $p) (Parent $gp $p2) (Male $p2))
+    (if (== $p2 $p) (empty) $p2)
+    ))
 
 ;get nephews of John
 
+!(unique 
+    (match &self
+    (, (Parent $x John) (Parent $x $sb) (Parent $sb $nn) (Male $nn))
+    (if (== $nn John) (empty) ($nn))
+    ))
 
+
+!(collapse (match &self (Parent $x Bob) $x))
 ;get Predecessors of Bob
+ (= (oneup $z) 
+    (let $parents (collapse (match &self (Parent $x $z) $x)) $parents)
+    )
+
+(= (iterator $list)
+        (if (== $list ())
+        ()
+    (let* (
+            (($head $tail) (decons-atom $list))
+            ($res (oneup $head))
+          ;  (() (println! $res))
+            ($b (iterator $tail))
+            ($s (iterator $res))
+            ($ans (union-atom $res $s))
+            )
+            (union-atom $b $ans)
+    ))
+)
+
+!(iterator (Bob))
+
