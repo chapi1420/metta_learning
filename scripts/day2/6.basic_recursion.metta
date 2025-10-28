@@ -58,3 +58,13 @@
        (* $x (factorial (- $x 1)))
        1))
 ! (factorial 5) ; 120 
+
+;implementing factorial using 'case' as a control
+
+(= (factorial $x)
+   (case $x
+     ((0 1)
+      ($_ (* $x (factorial (- $x 1)))))
+   )
+)
+! (factorial 5) ; 120
